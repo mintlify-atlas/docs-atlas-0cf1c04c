@@ -1,7 +1,7 @@
 ---
 title: "verl Model Engine: FSDP, FSDP2, and Megatron-LM Backends"
 sidebarTitle: "Model Engine"
-description: "Learn about verl's BaseEngine abstraction and its FSDP, FSDP2, and Megatron-LM implementations. Covers model init, optimizer, checkpointing, and weight export."
+description: "verl's model engine layer: FSDP, FSDP2, Megatron-LM, Automodel, and more. Covers the EngineRegistry dispatch, 3D-HybridEngine, and the checkpoint system."
 ---
 
 verl's model engine layer provides a clean abstraction between the training logic and the underlying distributed parallelism strategy. Whether a worker uses FSDP, FSDP2, or Megatron-LM, the training code above it stays the same — it calls the same `train_batch`, `infer_batch`, `save_checkpoint`, and `load_checkpoint` APIs regardless of which backend is active. This engine-agnostic design is what lets verl support a wide range of models and scales from a single unified training loop.

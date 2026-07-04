@@ -10,7 +10,7 @@ verl is organized as a layered system that separates concerns cleanly: algorithm
 
 The system stacks four layers from top to bottom:
 
-```
+```text
 ┌─────────────────────────────────────────────────────┐
 │  Trainer  (PPORayTrainer — single process, CPU)      │
 │  Orchestrates RL loop, data loading, worker calls   │
@@ -136,7 +136,7 @@ During **training**, the actor model weights are sharded using FSDP (data parall
 
 Rather than transferring weights to a separate GPU pool over the network, the 3D-HybridEngine reshards the weights **in-place** using NCCL collective operations, transforming from the training layout to the inference layout and back again between steps. This is why actor and rollout are colocated on the same GPUs in `ActorRolloutRefWorker`.
 
-```
+```text
 Training step (FSDP layout)
         ↓  reshard via NCCL  (3D-HybridEngine)
 Rollout step (tensor-parallel layout for vLLM)
@@ -202,7 +202,6 @@ verl/
       ray_trainer.py     # PPORayTrainer: main RL loop
     sft_trainer.py       # SFT trainer (FSDP backend)
   config/
-    generation.yaml      # Rollout configuration template
     ppo_trainer.yaml     # Full RL trainer configuration template
   workers/
     engine_workers.py    # ActorRolloutRefWorker, TrainingWorker

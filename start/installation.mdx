@@ -1,7 +1,7 @@
 ---
 title: "Installing verl: Docker, pip, and Backend Setup"
 sidebarTitle: "Installation"
-description: "Install verl using Docker or from source. Choose your training backend (FSDP, Megatron-LM) and inference backend (vLLM, SGLang). Requires Python 3.10+ and CUDA 12.8+."
+description: "Install verl via Docker or from source. Choose FSDP or Megatron-LM for training and vLLM or SGLang for inference. Requires Python 3.10+ and CUDA 12.8+."
 ---
 
 verl supports a flexible set of training and inference backends, letting you pick the right combination for your workload — from rapid prototyping on a single node to scaled multi-node production runs. This page covers system requirements, the recommended Docker-based setup, pip installation from source, and a guide to choosing the right backends.
@@ -98,7 +98,7 @@ Before installing, decide which training and inference backends you need. The ch
         - `--runtime=nvidia --gpus all` — expose all NVIDIA GPUs to the container
         - `--net=host` — use host networking (needed for multi-node Ray communication)
         - `--shm-size="10g"` — increase shared memory for distributed workloads
-        - `--cap-add=SYS_PTRACE` — allow debugging inside the container
+        - `--cap-add=SYS_ADMIN` — grant elevated privileges needed by some GPU drivers and profiling tools inside the container
         - `-v .:/workspace/verl` — mount your local checkout into the container
       </Step>
 

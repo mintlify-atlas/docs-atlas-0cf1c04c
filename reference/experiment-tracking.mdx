@@ -1,7 +1,7 @@
 ---
-title: "Experiment Tracking with wandb, MLflow, and TensorBoard in verl"
+title: "Experiment Tracking: wandb, MLflow, and TensorBoard"
 sidebarTitle: "Experiment Tracking"
-description: "Monitor verl RL training with Weights & Biases, MLflow, SwanLab, or TensorBoard. Configure loggers, key metrics to watch, and Grafana/Prometheus for cluster monitoring."
+description: "Monitor verl RL training with wandb, MLflow, SwanLab, or TensorBoard. Set up loggers, watch key metrics, and use Grafana/Prometheus for cluster monitoring."
 ---
 
 Effective experiment tracking is essential for RL training, where reward curves can be noisy, training can diverge unexpectedly, and runs often last many hours. verl integrates with multiple tracking backends out of the box — from cloud-hosted services like Weights & Biases and MLflow to local options like TensorBoard. This page explains how to configure them and which metrics to watch.
@@ -16,7 +16,7 @@ verl supports the following logging backends, which can be enabled simultaneousl
 | Weights & Biases | `"wandb"` | Requires `WANDB_API_KEY` environment variable |
 | SwanLab | `"swanlab"` | Alternative experiment tracker |
 | MLflow | `"mlflow"` | Requires a tracking server or local directory |
-| TensorBoard | `"tensorboard"` | Logs to `trainer.default_local_dir` |
+| TensorBoard | `"tensorboard"` | Logs to `tensorboard_log/{project_name}/{experiment_name}` (override with `TENSORBOARD_DIR` env var) |
 | Trackio | `"trackio"` | Lightweight alternative tracker |
 
 ## Configuration
@@ -80,10 +80,10 @@ Then set `logger: ["mlflow"]` (or include it alongside other loggers).
 
 ### TensorBoard
 
-TensorBoard events are written to `trainer.default_local_dir`. Launch the viewer pointing at that directory:
+TensorBoard events are written to `tensorboard_log/{project_name}/{experiment_name}` by default (override with the `TENSORBOARD_DIR` environment variable). Launch the viewer pointing at that directory:
 
 ```bash
-tensorboard --logdir checkpoints/my-rl-project/ppo-qwen25-gsm8k
+tensorboard --logdir tensorboard_log/my-rl-project/ppo-qwen25-gsm8k
 ```
 
 <Note>
@@ -195,7 +195,7 @@ actor_rollout_ref:
 
 ### Ray Timeline Profiling
 
-To generate a Ray timeline for performance analysis of a training job, set `ray_kwargs.ray_init.timeline_json_file`:
+To generate a Ray timeline for performance analysis of a training job, set `ray_kwargs.timeline_json_file`:
 
 ```bash
 python -m verl.trainer.main_ppo \
@@ -220,5 +220,5 @@ Logging validation generations (`log_val_generations`) involves serializing prom
 Additional tips for minimizing logging overhead:
 
 - Use `"console"` only during initial debugging; switch to `"wandb"` or `"tensorboard"` for full runs.
-- The `rollout/throughput` and `train/throughput` metrics are only accurate when `actor_rollout_ref.rollout.disable_log_stats=False` — keep this enabled while tuning performance.
+- The `rollout/throughput` and `train/throughput` metrics are only accurate when `actor_rollout_ref.rollout.disable_log_stats=False` — set `disable_log_stats=False` to enable these metrics while tuning performance.
 - For Ray timeline analysis, set `timeline_json_file` only for profiling runs, as it adds file I/O at job completion.

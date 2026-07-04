@@ -1,7 +1,7 @@
 ---
-title: "verl Rollout Backends: vLLM, SGLang, and TensorRT-LLM Configuration"
+title: "verl Rollout Backends: vLLM, SGLang, and TensorRT-LLM"
 sidebarTitle: "Rollout Backends"
-description: "Configure vLLM, SGLang, and TensorRT-LLM as rollout backends in verl. Covers installation, tensor parallelism, memory settings, and SGLang's multi-turn and async features."
+description: "Configure vLLM, SGLang, and TensorRT-LLM rollout backends in verl. Covers installation, tensor parallelism, memory settings, and SGLang multi-turn support."
 ---
 
 During the rollout phase of RL training, the actor model must generate full response sequences for a batch of prompts. This generation step is compute-intensive and benefits significantly from optimized inference engines with features like continuous batching, CUDA graph capture, and efficient KV cache management. verl supports three inference backends for rollout: **vLLM**, **SGLang**, and **TensorRT-LLM**. All three expose the same `BaseRollout` interface, so switching between them requires only a single config change.
@@ -28,7 +28,7 @@ actor_rollout_ref:
     gpu_memory_utilization: 0.5      # share GPU memory with the training engine
     max_num_seqs: 1024
     enforce_eager: false
-    load_format: dummy_dtensor       # fast weight loading via dtensor
+    load_format: dummy               # random init; weights synced from trainer at each step
 ```
 
 ### Tuning Tips
@@ -164,7 +164,6 @@ The SGLang team is actively developing RL-specific extensions. Current and in-pr
 | **Partial rollout** | Generate part of a response, invoke an external tool, then continue generation — all within a single rollout step |
 | **Server-based async rollout** | Decouple rollout generation from parameter updates via an HTTP server interface, enabling asynchronous RL pipelines |
 | **VLM RLHF** | Vision-language model rollout support |
-| **KV cache offloading** | Offload KV cache to CPU for long-context RL workloads |
 
 ---
 

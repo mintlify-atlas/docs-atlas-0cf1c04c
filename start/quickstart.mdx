@@ -162,11 +162,10 @@ This guide walks you through your first reinforcement learning post-training run
 
 [GRPO (Group Relative Policy Optimization)](https://arxiv.org/abs/2402.03300) is a simpler RL algorithm that does not require a separate critic network. It estimates advantages by comparing rewards within a group of responses sampled for the same prompt. This reduces GPU memory usage and simplifies the config.
 
-Switch from PPO to GRPO by changing the `algorithm` key and dropping all `critic.*` overrides:
+Switch from PPO to GRPO by setting `algorithm.adv_estimator=grpo` and dropping all `critic.*` overrides:
 
 ```bash
 PYTHONUNBUFFERED=1 python3 -m verl.trainer.main_ppo \
-    algorithm=grpo \
     data.train_files=$HOME/data/gsm8k/train.parquet \
     data.val_files=$HOME/data/gsm8k/test.parquet \
     data.train_batch_size=256 \
@@ -187,7 +186,7 @@ PYTHONUNBUFFERED=1 python3 -m verl.trainer.main_ppo \
     trainer.total_epochs=15 2>&1 | tee verl_grpo.log
 ```
 
-The key difference is `algorithm.adv_estimator=grpo`. Because there is no value network, all `critic.*` parameters are removed.
+The key difference is `algorithm.adv_estimator=grpo`, which switches the advantage estimator from GAE to GRPO's group-relative baseline. Because there is no value network, all `critic.*` parameters are removed.
 
 ---
 

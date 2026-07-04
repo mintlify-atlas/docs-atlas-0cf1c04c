@@ -33,7 +33,6 @@ actor_rollout_ref:
     lora_rank: 32           # minimum recommended; increase for larger models
     lora_alpha: 32          # scaling factor
     target_modules: "all-linear"  # or specific list: ["q_proj", "v_proj", "k_proj", "o_proj"]
-    lora_dropout: 0.0
 
   rollout:
     load_format: "safetensors"  # required: enables rollout engine to load base model
@@ -70,6 +69,7 @@ actor_rollout_ref.rollout.gpu_memory_utilization=0.4 \
 actor_rollout_ref.rollout.n=5 \
 actor_rollout_ref.rollout.max_num_seqs=64 \
 actor_rollout_ref.rollout.max_model_len=1536 \
+actor_rollout_ref.rollout.max_num_batched_tokens=1536 \
 actor_rollout_ref.rollout.load_format=safetensors \
 actor_rollout_ref.rollout.layered_summon=True \
 actor_rollout_ref.ref.fsdp_config.param_offload=True \
@@ -187,7 +187,7 @@ critic:
     use_remove_padding: true
 ```
 
-Supported for Llama, Mistral, Gemma, Qwen-based models (via the transformers sequence packing implementation). To validate support for a new model architecture, run:
+Supported for Llama, Mistral, Gemma (v1), and Qwen-based models (via the transformers sequence packing implementation). To validate support for a new model architecture, run:
 
 ```bash
 pytest -s tests/models/test_transformer.py

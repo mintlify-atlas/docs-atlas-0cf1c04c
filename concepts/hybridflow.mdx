@@ -49,7 +49,7 @@ verl adopts the hybrid approach: the RL algorithm runs on a **single controller 
 
 The controller runs as a single Python process. Workers (actor, rollout, critic, reward model) run on GPU nodes managed by Ray. When the controller needs computation done, it dispatches data to the workers, waits for results, and proceeds to the next step.
 
-```
+```text
 Controller (single process, CPU)
     │
     ├──► ActorRollout WorkerGroup (GPUs)  →  generate_sequences
@@ -75,7 +75,7 @@ for prompt in dataloader:
     critic_wg.update_critic(output)
 ```
 
-The calls to `actor_rollout_ref_wg.generate_sequences(output)` *look* like local function calls, but under the hood they fan out to all GPU workers, execute in parallel, and return the concatenated result — all transparently.
+The calls to `actor_rollout_ref_wg.generate_sequences(prompt)` *look* like local function calls, but under the hood they fan out to all GPU workers, execute in parallel, and return the concatenated result — all transparently.
 
 ## Key Abstraction: WorkerGroup
 
@@ -114,7 +114,7 @@ rollout = Rollout()
 rollout.generate_sequences(batch)
 
 # Multi-process (verl WorkerGroup)
-rollout = RayWorkerGroup(resource_pool=RayResourcePool([4]), ray_cls_with_init=RayClassWithArgs(Rollout))
+rollout = RayWorkerGroup(resource_pool=RayResourcePool([4]), ray_cls_with_init=RayClassWithInitArgs(Rollout))
 rollout.generate_sequences(batch)
 ```
 

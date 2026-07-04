@@ -1,7 +1,7 @@
 ---
 title: "Checkpointing and Fault Tolerance in verl Training"
 sidebarTitle: "Checkpointing"
-description: "Configure verl's checkpoint system for fault-tolerant RL training. Save and restore model weights, optimizer state, and LR scheduler across FSDP and Megatron-LM backends."
+description: "Configure verl checkpointing for fault-tolerant RL training. Save and restore weights, optimizer state, and LR scheduler for FSDP and Megatron backends."
 ---
 
 Reinforcement learning fine-tuning runs are long-lived workloads that can span hours or days across large GPU clusters. Hardware failures, preemptions, and transient errors are common realities at scale. verl's checkpoint system lets you save the full training state — model weights, optimizer state, LR scheduler, and RNG states — and resume seamlessly from any saved step, minimizing wasted compute.
@@ -181,9 +181,11 @@ The two flags are **independent** and can be combined. The table below summarize
 |---|---|---|---|
 | ✅ | ❌ | `model` | HF weights at `model/huggingface/` |
 | ✅ | ❌ | `hf_model` | Same HF tree (deduplicated) |
+| ✅ | ❌ | `model` + `hf_model` | Same HF checkpoint saved **once** (deduplicated) |
 | ❌ | ✅ | `model` | Megatron shards at `model/dist_ckpt/` |
 | ❌ | ✅ | `hf_model` | **Error** — mbridge required |
-| ✅ | ✅ | `model` + `hf_model` | Both: `dist_ckpt/` **and** `huggingface/` |
+| ✅ | ✅ | `model` | Megatron shards at `model/dist_ckpt/` only (no HF export) |
+| ✅ | ✅ | `model` + `hf_model` | Both: `model/dist_ckpt/` **and** `model/huggingface/` |
 
 <Warning>
 `hf_model` in `save_contents` requires `use_mbridge=True`. Without it, the checkpoint manager will raise an error at save time. If you need to save HF-format weights without mbridge, use the `verl.model_merger` tool after training instead.

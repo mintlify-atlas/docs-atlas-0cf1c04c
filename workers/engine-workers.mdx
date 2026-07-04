@@ -1,7 +1,7 @@
 ---
-title: "verl Engine Workers: ActorRolloutRefWorker and TrainingWorker"
+title: "verl Engine Workers: ActorRolloutRefWorker & TrainingWorker"
 sidebarTitle: "Engine Workers"
-description: "Reference for verl's engine worker classes: ActorRolloutRefWorker, TrainingWorker, and their RPCs for model init, rollout generation, and parameter updates."
+description: "Reference for verl's engine worker classes: ActorRolloutRefWorker, TrainingWorker, and their RPCs for model init, rollout generation, and weight updates."
 ---
 
 verl's worker layer sits between the single-process `PPORayTrainer` controller and the backend model engines (FSDP, Megatron-LM, etc.). Workers run in **SPMD mode** across all GPU ranks — the controller never manages individual ranks directly, it calls methods on `WorkerGroup` objects and the framework handles data dispatch and result collection. The two core worker classes are `ActorRolloutRefWorker`, the hybrid worker that co-locates the actor, rollout engine, and optional reference policy, and `TrainingWorker`, the generic single-engine worker used for the critic, reward model, and standalone SFT/DPO training.

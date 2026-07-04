@@ -1,7 +1,7 @@
 ---
 title: "PPORayTrainer: verl's Distributed RL Training Orchestrator"
 sidebarTitle: "Ray Trainer"
-description: "Understand PPORayTrainer — the single-process controller that orchestrates distributed RL training, manages WorkerGroups, and drives the PPO/GRPO training loop."
+description: "PPORayTrainer drives verl distributed RL: from WorkerGroup initialization and resource pool setup to the full PPO/GRPO training loop on GPU workers."
 ---
 
 `PPORayTrainer` is the heart of verl's distributed RL training. It runs as a single driver process on a CPU node (CPU by default), and orchestrates all the heavy lifting — data loading, GPU resource allocation, and the full PPO training loop — by issuing remote procedure calls to `WorkerGroup` instances that run on the actual GPU workers. The driver process itself never touches GPU memory; it only coordinates.

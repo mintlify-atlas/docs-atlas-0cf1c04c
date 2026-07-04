@@ -61,21 +61,23 @@ Tools are the primary way agents interact with the environment. verl provides tw
 Create a class that extends `verl.tools.base_tool.BaseTool` and implement the `create`, `execute`, and `release` lifecycle methods:
 
 ```python
+from typing import Any, Optional
 from verl.tools.base_tool import BaseTool, ToolResponse
 
 class MySearchTool(BaseTool):
-    async def create(self, instance_id: str, **kwargs) -> tuple[str, ToolResponse]:
+    async def create(self, instance_id: Optional[str] = None, **kwargs) -> tuple[str, ToolResponse]:
         # Initialize per-trajectory state (e.g. open a sandbox)
         return instance_id, ToolResponse(text="Search tool ready.")
 
     async def execute(
-        self, instance_id: str, query: str, **kwargs
+        self, instance_id: str, parameters: dict[str, Any], **kwargs
     ) -> tuple[ToolResponse, float, dict]:
         # Execute the tool and return (response, reward, metrics)
-        result = await search(query)
+        # parameters contains the tool call arguments, e.g. {"query": "..."}
+        result = await search(parameters["query"])
         return ToolResponse(text=result), 0.0, {}
 
-    async def release(self, instance_id: str) -> None:
+    async def release(self, instance_id: str, **kwargs) -> None:
         # Tear down per-trajectory state
         pass
 ```
