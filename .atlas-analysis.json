@@ -1,0 +1,102 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "verl",
+  "projectDescription": "verl (HybridFlow) is a flexible, efficient, and production-ready reinforcement learning post-training framework for large language models, supporting PPO, GRPO, and many other RL algorithms with FSDP, Megatron-LM, vLLM, and SGLang backends.",
+  "theme": "aspen",
+  "primaryColor": "#2563EB",
+  "lightColor": "#3B82F6",
+  "darkColor": "#1D4ED8",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "start/installation",
+              "start/quickstart",
+              "start/multinode"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/hybridflow",
+              "concepts/architecture",
+              "concepts/data-preparation",
+              "concepts/reward-functions"
+            ]
+          },
+          {
+            "group": "Algorithms",
+            "pages": [
+              "algorithms/ppo",
+              "algorithms/grpo",
+              "algorithms/sft-and-others",
+              "algorithms/baselines"
+            ]
+          },
+          {
+            "group": "Workers & Engines",
+            "pages": [
+              "workers/ray-trainer",
+              "workers/model-engine",
+              "workers/engine-workers",
+              "workers/rollout-backends"
+            ]
+          },
+          {
+            "group": "Advanced Usage",
+            "pages": [
+              "advanced/extending-algorithms",
+              "advanced/multi-turn-agentic",
+              "advanced/lora-and-memory",
+              "advanced/performance-tuning",
+              "advanced/hardware-support"
+            ]
+          },
+          {
+            "group": "Configuration & Reference",
+            "pages": [
+              "reference/config",
+              "reference/checkpointing",
+              "reference/experiment-tracking",
+              "reference/faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "HybridFlow programming model combining single-controller and multi-controller paradigms",
+    "Support for PPO, GRPO, DAPO, RLOO, ReMax, REINFORCE++, and many more RL algorithms",
+    "FSDP, FSDP2, and Megatron-LM training backends",
+    "vLLM and SGLang rollout generation backends",
+    "3D-HybridEngine for efficient actor model resharding between training and generation",
+    "Multi-turn agentic RL with tool calling support",
+    "Vision-language model (VLM) support with Qwen2.5-VL, Kimi-VL",
+    "LoRA support for memory-efficient RL training",
+    "Scales to 671B models across hundreds of GPUs with expert parallelism",
+    "Hardware support for NVIDIA, AMD (ROCm), and Ascend NPUs",
+    "Integration with HuggingFace, Modelscope, wandb, MLflow, and TensorBoard"
+  ],
+  "publicApiSurface": [
+    "verl.trainer.main_ppo (PPO/GRPO training entry point)",
+    "verl.trainer.sft_trainer (SFT training)",
+    "verl.workers.engine_workers.ActorRolloutRefWorker",
+    "verl.workers.engine_workers.TrainingWorker",
+    "verl.workers.model_engine.BaseEngine",
+    "verl.trainer.ppo.PPORayTrainer",
+    "verl.protocol.DataProto",
+    "verl.single_controller.RayWorkerGroup",
+    "verl.single_controller.RayResourcePool",
+    "verl.single_controller.RayClassWithInitArgs",
+    "verl.utils.reward_score (GSM8k, MATH reward functions)",
+    "verl.tools.base_tool.BaseTool (custom tool interface)",
+    "RewardManager (__call__ interface for custom rewards)",
+    "Custom reward function API: (data_source, solution_str, ground_truth, extra_info) -> float"
+  ]
+}

@@ -1,0 +1,96 @@
+---
+title: "verl: RL Post-Training Framework for LLMs"
+sidebarTitle: "Introduction"
+description: "verl is a flexible, efficient, and production-ready reinforcement learning post-training framework for large language models, built on the HybridFlow architecture."
+---
+
+verl (Volcano Engine Reinforcement Learning) is an open-source RL training library for large language models (LLMs), implementing the [HybridFlow](https://arxiv.org/abs/2409.19256v2) paper. It combines a hybrid programming model with state-of-the-art training and inference backends to make RL post-training both accessible and production-ready.
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/start/installation">
+    Set up verl with Docker or pip, choose your training and inference backends.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/start/quickstart">
+    Run your first PPO training job on GSM8K in minutes.
+  </Card>
+  <Card title="HybridFlow Concepts" icon="diagram-project" href="/concepts/hybridflow">
+    Understand the programming model that powers verl's flexibility.
+  </Card>
+  <Card title="Algorithm Reference" icon="flask" href="/algorithms/ppo">
+    Explore PPO, GRPO, DAPO, RLOO, and the full algorithm library.
+  </Card>
+</CardGroup>
+
+## Why verl?
+
+verl is designed around three principles: flexibility, efficiency, and production-readiness.
+
+**Flexible by design.** The HybridFlow programming model lets you express complex RL training dataflows — rollout, advantage computation, policy updates — in a few lines of Python. Algorithms like PPO, GRPO, DAPO, RLOO, and ReMax are all first-class citizens. Extending to a new algorithm means implementing a new dataflow, not rewriting the infrastructure.
+
+**High throughput.** verl integrates SOTA training backends (FSDP, FSDP2, Megatron-LM) with SOTA inference backends (vLLM, SGLang). The 3D-HybridEngine reshards actor model weights between training and generation phases to eliminate memory redundancy and reduce communication overhead.
+
+**Production-ready.** verl scales from single-GPU experiments to clusters of hundreds of GPUs, supports models up to 671B parameters with expert parallelism, and runs on NVIDIA, AMD (ROCm), and Ascend hardware.
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Multiple RL Algorithms" icon="code-branch">
+    PPO, GRPO, DAPO, RLOO, ReMax, REINFORCE++, SPIN, SPPO, and more — all configurable via YAML.
+  </Card>
+  <Card title="Flexible Training Backends" icon="server">
+    FSDP, FSDP2, and Megatron-LM for training, with automatic weight resharding between phases.
+  </Card>
+  <Card title="Best-in-Class Inference" icon="bolt">
+    vLLM and SGLang rollout backends with tensor parallelism, paged attention, and continuous batching.
+  </Card>
+  <Card title="Multi-turn & Agentic RL" icon="robot">
+    Server-based async rollout, tool calling, LangGraph integration, and multi-turn conversation support.
+  </Card>
+  <Card title="VLM Support" icon="image">
+    Vision-language model RL with Qwen2.5-VL, Kimi-VL, and multi-modal reward functions.
+  </Card>
+  <Card title="Broad Hardware Support" icon="microchip">
+    NVIDIA GPUs, AMD ROCm (MI300X/MI325X/MI355X), and Ascend NPUs all supported.
+  </Card>
+</CardGroup>
+
+## Supported Algorithms
+
+verl provides first-class implementations of the following RL algorithms:
+
+| Algorithm | Description |
+|-----------|-------------|
+| **PPO** | Proximal Policy Optimization with GAE, critic model, KL control |
+| **GRPO** | Group Relative Policy Optimization — critic-free, group-based advantage |
+| **DAPO** | Decoupled Clip and Dynamic Sampling Policy Optimization — SOTA open-source RL |
+| **RLOO** | REINFORCE Leave-One-Out baseline |
+| **ReMax** | Reward-maximizing baseline with greedy rollouts |
+| **REINFORCE++** | Improved REINFORCE with variance reduction |
+| **SPIN** | Self-play fine-tuning |
+| **SPPO** | Self-play preference optimization |
+| **DrGRPO** | GRPO variant eliminating length bias |
+
+## Getting Started
+
+<Steps>
+  <Step title="Install verl">
+    Pull the official Docker image or install from source. See [Installation](/start/installation).
+  </Step>
+  <Step title="Prepare your dataset">
+    Convert your dataset to Parquet format with prompt/answer fields. See [Data Preparation](/concepts/data-preparation).
+  </Step>
+  <Step title="Implement a reward function">
+    Write a scoring function for your task, or use a pre-built one. See [Reward Functions](/concepts/reward-functions).
+  </Step>
+  <Step title="Launch training">
+    Run PPO or GRPO with a YAML config. See [Quickstart](/start/quickstart).
+  </Step>
+</Steps>
+
+## Community & Citation
+
+verl is developed by the ByteDance Seed team and maintained by the verl community. It has been adopted by researchers at Alibaba, NVIDIA, UC Berkeley, Tsinghua University, and many others.
+
+If you use verl in your research, please cite [HybridFlow: A Flexible and Efficient RLHF Framework](https://arxiv.org/abs/2409.19256v2).
+
+Join the community on [GitHub](https://github.com/verl-project/verl), [Slack](https://join.slack.com/t/verl-project/shared_invite/zt-3c6mc2khw-v0lo6NfDPuFP6OnkrZwfqw), or WeChat.

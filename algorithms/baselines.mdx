@@ -1,0 +1,168 @@
+---
+title: "verl Algorithm Performance Baselines and Benchmarks"
+sidebarTitle: "Baselines"
+description: "Reproducible performance benchmarks for PPO, GRPO, RLOO, and other RL algorithms on GSM8K, MATH, and coding tasks with various models."
+---
+
+verl maintains a set of reproducible baselines to help you calibrate expected performance before committing to a full training run, and to verify that your environment is configured correctly. Every result in this page was produced with verl and links to the exact training command and log file used.
+
+<Note>
+  The default value of `actor_rollout_ref.actor.entropy_coeff` was changed from a non-zero value to `0.0` in verl 0.3.x (2025-05-30). Results from earlier versions may differ if entropy regularisation was active by default.
+</Note>
+
+## Reproducing a Baseline
+
+<Steps>
+  <Step title="Preprocess the dataset">
+    Download and tokenise the dataset into the parquet format expected by verl's data loaders:
+
+    ```bash
+    # GSM8K
+    python3 examples/data_preprocess/gsm8k.py --local_save_dir ~/data/gsm8k
+
+    # MATH (for SFT or GRPO on MATH)
+    python3 examples/data_preprocess/math_dataset.py --local_dir ~/data/math
+
+    # DAPO-Math-17k (for DAPO / AIME experiments)
+    bash prepare_dapo_data.sh
+    ```
+  </Step>
+  <Step title="Run a canonical training script">
+    Each algorithm ships a ready-to-use shell script. Pick the one that matches your model and backend:
+
+    ```bash
+    # PPO — Qwen3-8B, FSDP
+    bash examples/ppo_trainer/run_qwen3_8b_fsdp.sh
+
+    # GRPO — Qwen3-8B, FSDP
+    bash examples/grpo_trainer/run_qwen3_8b_fsdp.sh
+
+    # GRPO — Qwen3-8B, Megatron-LM
+    bash examples/grpo_trainer/run_qwen3_8b_megatron.sh
+    ```
+
+    You can override the most commonly tuned knobs via environment variables:
+
+    ```bash
+    MODEL_PATH=Qwen/Qwen3-8B \
+    TRAIN_BATCH_SIZE=1024 \
+    ROLLOUT_N=8 \
+    TOTAL_EPOCHS=15 \
+    bash examples/grpo_trainer/run_qwen3_8b_fsdp.sh
+    ```
+  </Step>
+  <Step title="Monitor training">
+    All canonical scripts log to both the console and Weights & Biases. Set your API key before launching:
+
+    ```bash
+    export WANDB_API_KEY=<your_key>
+    ```
+
+    The project name defaults to `verl_ppo_gsm8k_math` (PPO) or `verl_grpo_gsm8k_math` (GRPO).
+  </Step>
+</Steps>
+
+---
+
+## GSM8K Baselines
+
+The table below covers results on the GSM8K test set. All runs use NVIDIA GPUs unless otherwise noted.
+
+<Note>
+  Results marked [1] used strict `"####"` answer extraction during evaluation. A more flexible extraction method, longer response length, or improved prompting may yield higher scores.
+</Note>
+
+### Small Models (≤ 3B)
+
+| Hardware | Model | Method | Test Score | Reference |
+|---|---|---|---|---|
+| NVIDIA GPU | google/gemma-2-2b-it | HF checkpoint | 23.9 | [HuggingFace](https://huggingface.co/google/gemma-2-2b-it#benchmark-results) |
+| NVIDIA GPU | google/gemma-2-2b-it | SFT | 52.1 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/gemma-2-2b-it-sft-0.411.log) |
+| NVIDIA GPU | google/gemma-2-2b-it | SFT + PPO | 64.0 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/gemma-2-2b-it-ppo-bsz512_4-prompt1024-resp-512-0.640.log) |
+| NVIDIA GPU | Qwen/Qwen2.5-0.5B-Instruct | HF checkpoint | 49.6 | [Qwen Blog](https://qwen.ai/blog?id=qwen2.5-llm) |
+| NVIDIA GPU | Qwen/Qwen2.5-0.5B-Instruct | PPO | 56.7 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/Qwen2.5-0.5B-bsz256_2-prompt1024-resp512-0.567.log) |
+| NVIDIA GPU | Qwen/Qwen2.5-0.5B-Instruct | PRIME | 58.7 | [Script](https://github.com/verl-project/verl-recipe/blob/main/prime/run_prime_qwen.sh) |
+| NVIDIA GPU | Qwen/Qwen2.5-0.5B-Instruct | GRPO-LoRA | 54.3 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/Qwen2.5-0.5B-bsz64_2-prompt512-resp1024-lorarank32-score0.543.log) |
+| NVIDIA GPU | Qwen/Qwen2.5-1.5B-Instruct | GRPO-LoRA | 77.9 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/Qwen2.5-1.5B-bsz64_2-prompt512-resp1024-lorarank32-score0.779.log) |
+| NVIDIA GPU | Qwen/Qwen2.5-3B-Instruct | GRPO-LoRA | 86.1 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/Qwen2.5-3B-bsz64_2-prompt512-resp1024-lorarank32-score0.861.log) |
+
+### Mid-Size Models (7B)
+
+| Hardware | Model | Method | Test Score | Reference |
+|---|---|---|---|---|
+| NVIDIA GPU | deepseek-ai/deepseek-llm-7b-chat | PPO (Megatron) | 69.5 [1] | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/deepseek-llm-7b-chat-megatron-bsz256_4-prompt512-resp512-0.695.log) |
+| NVIDIA GPU | Qwen/Qwen2-7B-Instruct | GRPO | 89.0 | [Script](https://github.com/verl-project/verl/blob/a65c9157bc0b85b64cd753de19f94e80a11bd871/examples/grpo_trainer/run_qwen2-7b_seq_balance.sh) |
+| NVIDIA GPU | Qwen/Qwen2-7B-Instruct | GRPO (FSDP2) | 89.8 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/qwen2-7b-fsdp2.log) |
+| NVIDIA GPU | Qwen/Qwen2-7B-Instruct | GRPO (Megatron) | 89.6 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/qwen2-7b_math_megatron.log) |
+| NVIDIA GPU | Qwen/Qwen2-7B-Instruct | GPG | 88.0 | [Log](https://github.com/diqiuzhuanzhuan/verldata/blob/main/run_logs/qwen2-7b_math.log) |
+| NVIDIA GPU | Qwen/Qwen2-7B-Instruct | GPG (Megatron) | 88.0 | [Log](https://github.com/diqiuzhuanzhuan/verldata/blob/main/run_logs/qwen2-7b_math_megatron.log) |
+| NVIDIA GPU | Qwen/Qwen2.5-7B-Instruct | ReMax | 97.0 | [Script](https://github.com/eric-haibin-lin/verl/blob/main/examples/remax_trainer/run_qwen2.5-3b_seq_balance.sh) |
+| NVIDIA GPU | Qwen/Qwen2.5-7B-Instruct | GRPO-LoRA | 93.4 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/Qwen2.5-7B-bsz64_8-prompt512-resp1024-lorarank32-score0.934.log) |
+| NVIDIA GPU | Qwen/Qwen2.5-7B-Instruct | SPIN | 92.0 | [Script](https://github.com/verl-project/verl-recipe/tree/main/spin/README.md) |
+| NVIDIA GPU | Qwen/Qwen2.5-7B-Instruct | SPPO | 65.6 (MATH) | [Script](https://github.com/verl-project/verl-recipe/tree/main/sppo/README.md) |
+| AMD MI300 | deepseek-ai/deepseek-llm-7b-chat | PPO | 70.5 [1] | [Log](https://github.com/yushengsu-thu/verl_training_log/blob/main/gsm8k/ppo_run_deepseek7b_llm.log) |
+| AMD MI300 | deepseek-ai/deepseek-llm-7b-chat | GRPO | 71.4 [1] | [Log](https://github.com/yushengsu-thu/verl_training_log/blob/main/gsm8k/grpo_run_deepseek7b_llm.log) |
+
+### Large Models (14B – 72B)
+
+| Hardware | Model | Method | Test Score | Reference |
+|---|---|---|---|---|
+| NVIDIA GPU | Mixtral-8x22B-Instruct-v0.1 | Instruct model | 83.7 | [Qwen Blog](https://qwen.ai/blog?id=qwen2.5-llm) |
+| NVIDIA GPU | Mixtral-8x22B-Instruct-v0.1 | RLOO (Megatron) | 92.3 | [W&B](https://api.wandb.ai/links/ppo_dev/sbuiuf2d) |
+| NVIDIA GPU | Qwen/Qwen2.5-14B-Instruct | GRPO-LoRA | 94.6 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/Qwen2.5-14B-bsz64_8-prompt512-resp1024-lorarank32-score0.946.log) |
+| NVIDIA GPU | Qwen/Qwen2.5-32B-Instruct | GRPO-LoRA | 95.8 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/Qwen2.5-32B-bsz64_8-prompt512-resp1024-lorarank32-score0.958.log) |
+| NVIDIA GPU | Qwen/Qwen2.5-72B-Instruct | GRPO-LoRA | 96.0 | [Log](https://github.com/eric-haibin-lin/verl-data/blob/experiments/gsm8k/Qwen2.5-72B-bs64_8-prompt512-resp1024-lorarank32-score0.960.log) |
+
+<Warning>
+  Reproducing results for 14B+ models requires multiple high-memory GPUs (A100 80GB or H100). The LoRA variants are more accessible — `GRPO-LoRA` results above use LoRA rank 32 and can be run on 4–8× A100 40GB.
+</Warning>
+
+---
+
+## DAPO Baselines (AIME 2024)
+
+DAPO experiments use the [DAPO-Math-17k](https://huggingface.co/datasets/BytedTsinghua-SIA/DAPO-Math-17k) training set and the [AIME-2024](https://huggingface.co/datasets/BytedTsinghua-SIA/AIME-2024) test set.
+
+<Note>
+  For Qwen/Qwen2.5-Math-7B, the `max_position_embeddings` was extended to 32768 without observed performance degradation in order to accommodate longer response lengths.
+</Note>
+
+| Hardware | Model | Method | AIME 2024 Acc. | Reference |
+|---|---|---|---|---|
+| NVIDIA GPU | Qwen/Qwen2.5-Math-7B (32k) | DAPO | 36.3% | [W&B](https://wandb.ai/verl-org/DAPO%20Reproduction%20on%20verl/runs/ow47vvon) |
+| NVIDIA GPU | Qwen/Qwen2.5-7B-Instruct | DAPO + Code Interpreter | 40.0% | [Script](https://github.com/verl-project/verl-recipe/blob/main/retool/run_qwen2_7b_dapo.sh) |
+
+<Warning>
+  The full DAPO-32B run requires 16 nodes × 8 × H800 GPUs. See `recipe/dapo/run_dapo_qwen2.5_32b.sh` for the exact launch configuration.
+</Warning>
+
+---
+
+## Coding Baselines (LeetCode)
+
+| Hardware | Model | Method | LeetCode Score | Reference |
+|---|---|---|---|---|
+| NVIDIA GPU | PRIME-RL/Eurus-2-7B-SFT | PRIME | 36.1 | [Script](https://github.com/verl-project/verl-recipe/blob/main/prime/run_prime_qwen_code.sh) |
+
+---
+
+## Vision-Language Baselines
+
+| Hardware | Model | Method | Dataset | Score | Reference |
+|---|---|---|---|---|---|
+| NVIDIA GPU | Qwen/Qwen2.5-VL-7B-Instruct | GRPO (Megatron) | GEO3k | 65.4 | [Script](https://github.com/verl-project/verl/blob/main/examples/grpo_trainer/run_qwen2_5_vl_7b_megatron.sh) |
+
+---
+
+## More Comprehensive Benchmarks
+
+The results on this page cover the most commonly reproduced configurations. For a broader set of benchmarks — including additional model families, multi-node scale runs, and ablation studies — see the `recipe/` directory in the [verl-recipe repository](https://github.com/verl-project/verl-recipe).
+
+<CardGroup cols={2}>
+  <Card title="PPO Configuration Guide" icon="gear" href="/algorithms/ppo">
+    Full reference for PPO hyperparameters, KL control, Dual-Clip, and training backends.
+  </Card>
+  <Card title="GRPO Configuration Guide" icon="bolt" href="/algorithms/grpo">
+    Configure group size, KL loss type, loss aggregation, and DrGRPO length-bias correction.
+  </Card>
+</CardGroup>
